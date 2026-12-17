@@ -73,6 +73,8 @@ export type VisiStore<Name extends string = never> = {
     hold?: number;
     /** Seconds to ease into the feeling, from 0.2 to 2. Defaults to 0.7. */
     over?: number;
+    /** How much the feeling changes facial shape, from 0 (calm face) to 1 (full expression). Defaults to 1. Colour and motion remain full strength. */
+    faceStrength?: number;
     /** Gradually quiet repeated bouncing, trembling and eye darts after the transition. Off by default. */
     settleMotion?: boolean;
   }) => void;
@@ -137,6 +139,7 @@ export type Made = {
   live: {
     voice: number | null;
     over: number;
+    faceStrength: number;
     settleAt: number | null;
     turn: number;
     asked: Set<(ask: AccentAsk) => void>;
@@ -232,7 +235,7 @@ export function createVisi<Name extends string = never>(options: VisiOptions<Nam
   };
   const listeners = new Set<() => void>();
   let returning: ReturnType<typeof setTimeout> | null = null;
-  const live: Made["live"] = { voice: null, over: EASED.over, settleAt: null, turn: 0, asked: new Set() };
+  const live: Made["live"] = { voice: null, over: EASED.over, faceStrength: 1, settleAt: null, turn: 0, asked: new Set() };
 
   /** Makes a change. `over` is the seconds a change of feeling takes from here on. */
   const change = (next: Partial<VisiState>, over: number = EASED.over, settleMotion = false) => {
@@ -297,10 +300,12 @@ export function createVisi<Name extends string = never>(options: VisiOptions<Nam
       };
     },
     feel(feeling, held) {
-      const { hold, over, settleMotion } = held ?? {};
+      const { hold, over, faceStrength, settleMotion } = held ?? {};
       if (over !== undefined && !(typeof over === "number" && Number.isFinite(over))) throw new Error(`visi: in feel(), over is ${shown(over)}. It must be a number of seconds`);
+      if (faceStrength !== undefined && !(typeof faceStrength === "number" && Number.isFinite(faceStrength) && faceStrength >= 0 && faceStrength <= 1)) throw new Error(`visi: in feel(), faceStrength is ${shown(faceStrength)}. It must be a number from 0 to 1`);
       if (settleMotion !== undefined && typeof settleMotion !== "boolean") throw new Error("visi: in feel(), settleMotion must be true or false");
       const duration = over === undefined ? EASED.over : Math.min(EASED.most, Math.max(EASED.least, over));
+      live.faceStrength = faceStrength ?? 1;
       change(playing(feeling, hold === undefined ? null : Date.now() + hold * 1000), duration, settleMotion);
     },
     setRestingMood(mood) {

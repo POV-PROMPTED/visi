@@ -2,7 +2,7 @@
 // how far the shapes run past, and that everything arrives.
 // Usage: node scripts/feel-test.mjs
 const dir = new URL("../src/core/", import.meta.url);
-const { FEELINGS, copyFeeling, feelEased, EASED } = await import(new URL("feelings.ts", dir));
+const { FEELINGS, constrainFace, copyFeeling, feelEased, EASED } = await import(new URL("feelings.ts", dir));
 const feelingFor = (name) => FEELINGS[name];
 
 let failed = 0;
@@ -11,6 +11,14 @@ const check = (what, ok, detail = "") => {
   console.log(`${ok ? "ok  " : "FAIL"} ${what}${detail === "" ? "" : `: ${detail}`}`);
 };
 const share = (value) => `${Math.round(100 * value)}%`;
+
+{
+  const full = copyFeeling(FEELINGS.delighted);
+  const shaped = constrainFace(copyFeeling(full), 0.2);
+  check("face strength scales expressive geometry while keeping the full colour palette", Math.abs(shaped.eyeSize - (FEELINGS.calm.eyeSize + (full.eyeSize - FEELINGS.calm.eyeSize) * 0.2)) < 1e-9 && shaped.ramp.every((value, index) => value === full.ramp[index]) && shaped.body.every((value, index) => value === full.body[index]));
+  const exact = constrainFace(copyFeeling(full), 1);
+  check("full face strength keeps every native expression value", exact.eyeSize === full.eyeSize && exact.lidBottom === full.lidBottom && exact.headWide === full.headWide);
+}
 
 /** Eases from one feeling to another at 60 frames a second and records, each frame, the share of the way one number of each kind has gone. */
 function run(from, to, over, seconds = 3) {

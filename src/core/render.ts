@@ -4,7 +4,7 @@
 import { accentBlink, accentFeel, accentLayers, accentPause, accentSway, accentTurn, accented, accenting, askAccent, calmAccents, dueAccents, newAccents, newLayers, pickAccent, restAccents, voicing, type AccentAsk, type Waiting } from "./accents.ts";
 import { ACTIVITY_VALUES, layered } from "./activities.ts";
 import { BALL, BODY_PATCHES, BODY_SWAY, CHIN_DRAWN, DEFAULTS, DRIFT, FUR_HEIGHT, GAZE_REACH, HEAD_REACH, LEAN_ZOOM, MORPH_TIME, PACE, PALING_FULL, PATCH_BODY, POP, POP_FULL, POP_REACH, SPROUTS_FULL, type Params } from "./data.ts";
-import { EASED, FEELINGS, copyFeeling, drifting, easeNumbers, feelEased, settleFeeling, settleNumbers, type Feeling } from "./feelings.ts";
+import { EASED, FEELINGS, constrainFace, copyFeeling, drifting, easeNumbers, feelEased, settleFeeling, settleNumbers, type Feeling } from "./feelings.ts";
 import { drawnFlow, drawnFront, flowing, rippleOn, waveShape, type Flowed } from "./follow-through.ts";
 import { faceFrame } from "./framing.ts";
 import { createProgram } from "./gl.ts";
@@ -129,7 +129,8 @@ export function mount(canvas: HTMLCanvasElement, visi: { readonly state: VisiSta
 
   // What it feels just now, part of the way between feelings while it changes.
   let point: Pad = visi.state.feeling ?? visi.state.restingMood;
-  const wanted = feelingAt(point, copyFeeling(FEELINGS.calm), feelings);
+  const faceStrength = made?.live.faceStrength ?? 1;
+  const wanted = constrainFace(feelingAt(point, copyFeeling(FEELINGS.calm), feelings), faceStrength);
   const base = copyFeeling(motionAt(wanted, made?.live.settleAt));
   const activity = { ...ACTIVITY_VALUES[visi.state.activity] };
   const feel = copyFeeling(wanted);
@@ -212,7 +213,7 @@ export function mount(canvas: HTMLCanvasElement, visi: { readonly state: VisiSta
       to = figureFor(pair);
       morph = 0;
       feelings = feelingsFor(shown, HEADS[pair.head].feelings);
-      feelingAt(point, wanted, feelings);
+      constrainFace(feelingAt(point, wanted, feelings), faceStrength);
     }
     if (morph < 1) {
       morph = still ? 1 : Math.min(1, morph + dt / MORPH_TIME);

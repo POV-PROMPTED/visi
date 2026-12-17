@@ -180,6 +180,16 @@ function fakeCanvas() {
   const visi = createVisi({ figure: "visitor" });
   const live = madeOf(visi).live;
   check("a change of feeling takes 0.7 seconds unless the call says", live.over === 0.7 && EASED.over === 0.7);
+  check("a feeling uses its full face expression by default", live.faceStrength === 1);
+  visi.feel("curious", { faceStrength: 0.2 });
+  check("feel() can keep the face shape restrained while colour and motion stay expressive", live.faceStrength === 0.2);
+  check("faceStrength accepts only values from 0 to 1", [
+    thrown(() => visi.feel("warm", { faceStrength: -0.01 }))?.includes("from 0 to 1"),
+    thrown(() => visi.feel("warm", { faceStrength: 1.01 }))?.includes("from 0 to 1"),
+    thrown(() => visi.feel("warm", { faceStrength: "calm" }))?.includes("from 0 to 1"),
+  ].every(Boolean));
+  visi.feel("calm");
+  check("an omitted faceStrength restores the full native expression", live.faceStrength === 1);
   visi.feel("angry", { over: 1.2 });
   const asked = live.over;
   visi.feel("calm", { over: 9 });

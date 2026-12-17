@@ -503,6 +503,29 @@ export function copyInto(from: Feeling, out: Feeling): Feeling {
 }
 
 /**
+ * Limits the emotional change to facial and head geometry while leaving the
+ * feeling's palette and movement intact. This lets small characters show
+ * distinct emotional colour without exaggerated eyes or clipped lids.
+ */
+const FACE_PARTS: (keyof Feeling)[] = [
+  "eyeWide", "eyeTall", "eyeTilt", "eyeSize", "uneven",
+  "lidTop", "lidTopLean", "lidBottom", "lidBottomLean", "glow", "gazeX", "gazeY",
+  "headWide", "headTall", "shoulders", "chin", "sag", "lift", "nod", "roll", "lean",
+  "sprout", "sproutAt", "sproutSpread", "sproutTall", "sproutFat", "sproutBud",
+  "sproutBeat", "sproutDroop", "sproutCount", "sproutUp", "sproutJolt",
+];
+
+export function constrainFace(feeling: Feeling, strength: number): Feeling {
+  if (strength >= 1) return feeling;
+  for (const key of FACE_PARTS) {
+    const calm = FEELINGS.calm[key] as number;
+    const expressive = feeling[key] as number;
+    (feeling as unknown as Record<string, unknown>)[key] = calm + (expressive - calm) * strength;
+  }
+  return feeling;
+}
+
+/**
  * The shapes of the head, shoulders and eyes. In an eased change the head's and
  * shoulders' run a little past the new shape and settle back, as something
  * poured does. The rest ease without running past.
