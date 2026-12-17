@@ -73,7 +73,7 @@ export type VisiStore<Name extends string = never> = {
     hold?: number;
     /** Seconds to ease into the feeling, from 0.2 to 2. Defaults to 0.7. */
     over?: number;
-    /** How much the feeling changes facial shape, from 0 (calm face) to 1 (full expression). Defaults to 1. Colour and motion remain full strength. */
+    /** How much feelings and activity layers change face geometry, from 0 (calm face) to 1 (full expression). Defaults to 1. Colour flow, wave motion and accents stay full strength. */
     faceStrength?: number;
     /** Gradually quiet repeated bouncing, trembling and eye darts after the transition. Off by default. */
     settleMotion?: boolean;

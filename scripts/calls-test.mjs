@@ -7,7 +7,8 @@ const { mount } = await import(new URL("render.ts", dir));
 const { expressTool } = await import(new URL("express.ts", dir));
 const { ACCENT_NAMES, ACCENTS, ACCENT } = await import(new URL("accents.ts", dir));
 const { PAD_POINTS } = await import(new URL("pad.ts", dir));
-const { FEELING_NAMES, EASED } = await import(new URL("feelings.ts", dir));
+const { FEELING_NAMES, FEELINGS, EASED, copyFeeling } = await import(new URL("feelings.ts", dir));
+const { layered } = await import(new URL("activities.ts", dir));
 const { HEAD_NAMES } = await import(new URL("parts/heads.ts", dir));
 const { FIGURES, PAIRS } = await import(new URL("parts/figure.ts", dir));
 
@@ -25,6 +26,12 @@ const thrown = (run) => {
   }
 };
 const fixed = (value, places = 3) => Number(value.toFixed(places));
+
+{
+  const out = copyFeeling(FEELINGS.calm);
+  layered(FEELINGS.calm, "thinking", out, 0.2);
+  check("faceStrength restrains thinking gaze and tilt while retaining colour motion", Math.abs(out.eyeTilt + 2.2) < 1e-9 && Math.abs(out.gazeX - 0.18) < 1e-9 && Math.abs(out.gazeY - 0.26) < 1e-9 && out.hue === -40 && out.flowPace === 1.5);
+}
 
 // What the render loop needs of a page. The loop asks for its next frame, and the test keeps that call and makes it on a clock of its own.
 globalThis.window = { devicePixelRatio: 1, addEventListener() {}, removeEventListener() {} };

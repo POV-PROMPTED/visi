@@ -68,7 +68,7 @@ Their names are `calm`, `warm`, `curious`, `unsure`, `delighted`, `startled`, `a
 visi.feel('curious')                 // stays until the next feel call
 visi.feel('delighted', { hold: 2 })  // returns to the resting mood after 2 seconds
 visi.feel('startled', { over: 0.3 }) // the transition takes 0.3 seconds
-visi.feel('curious', { faceStrength: 0.2 }) // full colour and motion, restrained face shape
+visi.feel('curious', { faceStrength: 0.2 }) // full colour flow and voice rhythm, restrained face shape
 visi.feel(null)                      // ends the feeling and returns to the resting mood
 
 visi.setRestingMood('warm')
@@ -88,7 +88,7 @@ visi.feel({ pleasure: 0.7, arousal: 0.6, dominance: 0.3 }, { settleMotion: true 
 | `over` | Seconds to ease into the feeling, from 0.2 to 2. Changing activity leaves this timing alone. | 0.7 |
 | `hold` | Seconds from the call until the return to the resting mood begins. The transition counts towards this time. | Stay until changed |
 | `settleMotion` | After the transition, let repeated bouncing, trembling and eye darts quieten. The expression, colours and spikes stay. | `false` |
-| `faceStrength` | How strongly the feeling changes eyes, lids and head shape. `0` keeps the calm face; `1` uses the full expression. Palette and motion remain unchanged. | `1` |
+| `faceStrength` | How strongly feelings and activity layers change eye, lid and head geometry. `0` keeps the calm face; `1` uses the full expression. Palette flow and voice rhythm remain unchanged. | `1` |
 
 These options apply to one call. Both a name and a point accept the same options.
 

@@ -10,6 +10,7 @@ export type Activity = (typeof ACTIVITY_NAMES)[number];
 
 /** The feeling's numbers a layer adds to: the eyes' tilt and where they look, the head's tip, roll, lean and lift with the shoulders' drop, and the colours' swirl. */
 const ADDED = ["eyeTilt", "gazeX", "gazeY", "nod", "roll", "lean", "lift", "sag", "swirl"] as const;
+const FACE_ADDED = new Set<string>(["eyeTilt", "gazeX", "gazeY", "nod", "roll", "lean", "lift", "sag"]);
 /** The feeling's numbers a layer multiplies: the eyes' width, height, size and glow, and the shoulders' width. */
 const SCALED = ["eyeWide", "eyeTall", "eyeSize", "glow", "shoulders"] as const;
 /** The feeling's wave numbers a layer multiplies: the fine spikes' height, pace, raggedness and fineness, and a wave's length. */
@@ -77,13 +78,16 @@ function valuesFor(activity: Activity) {
 export const ACTIVITY_VALUES = Object.fromEntries(ACTIVITY_NAMES.map((name) => [name, valuesFor(name)])) as Record<Activity, Values>;
 
 /** Apply the activity at its current strength to the feeling as it is now. */
-export function layered(feeling: Feeling, activity: Activity | Values, out: Feeling): Feeling {
+export function layered(feeling: Feeling, activity: Activity | Values, out: Feeling, faceStrength = 1): Feeling {
   copyInto(feeling, out);
   const values = typeof activity === "string" ? ACTIVITY_VALUES[activity] : activity;
   out.hue += values.hue * out.hueTake;
   out.flowPace *= values.flowPace;
-  for (const key of ADDED) out[key] += values[key];
-  for (const key of SCALED) out[key] *= values[key];
+  for (const key of ADDED) out[key] += values[key] * (FACE_ADDED.has(key) ? faceStrength : 1);
+  for (const key of SCALED) {
+    const restrained = key === "eyeWide" || key === "eyeTall" || key === "eyeSize" || key === "shoulders";
+    out[key] *= 1 + (values[key] - 1) * (restrained ? faceStrength : 1);
+  }
   for (const key of WAVES) out[key] *= values[key];
   return out;
 }

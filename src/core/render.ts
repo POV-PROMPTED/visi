@@ -279,7 +279,7 @@ export function mount(canvas: HTMLCanvasElement, visi: { readonly state: VisiSta
         pop += popSpeed * (dt / steps);
       }
     }
-    layered(base, activity, feel);
+    layered(base, activity, feel, faceStrength);
     // An activity sets the colours' pace and an accent gives it a short push. Both are counted into the distance travelled.
     if (!still) flowing(flowed, feel, p.flow, accents, moving);
     // An accent is added to the eased feeling and never changes it.
