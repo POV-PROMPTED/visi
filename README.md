@@ -6,6 +6,8 @@
 
 A face for your agent. Give it a feeling and tell it what your agent is doing. It can nod while listening or look at the button it just suggested.
 
+POV-PROMPTED's fork is based on [joshkim456/visi](https://github.com/joshkim456/visi), retains its MIT license and author credit, and adds an independently adjustable `faceStrength` option.
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/joshkim456/visi/main/.github/readme/banner.webp" width="880" alt="Seven visi characters side by side, each showing a different feeling">
 </p>

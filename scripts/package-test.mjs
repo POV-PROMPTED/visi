@@ -32,7 +32,12 @@ check("the component renders on a server", html.startsWith("<canvas") && html.in
 check("view settings stay off the canvas attributes", !html.includes("framing=") && !html.includes("target="));
 
 // What `npm pack` would put in the tarball.
-const [pack] = JSON.parse(execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], { cwd: new URL("..", import.meta.url), encoding: "utf8" }));
+const windows = process.platform === "win32";
+const packer = windows ? process.env.ComSpec ?? "cmd.exe" : "npm";
+const packArgs = windows
+  ? ["/d", "/s", "/c", "npm pack --dry-run --json --ignore-scripts"]
+  : ["pack", "--dry-run", "--json", "--ignore-scripts"];
+const [pack] = JSON.parse(execFileSync(packer, packArgs, { cwd: new URL("..", import.meta.url), encoding: "utf8" }));
 const paths = pack.files.map((file) => file.path);
 const stray = paths.filter((path) => !/^dist\/(core|react)\/.+\.(js|d\.ts)$/.test(path) && !["package.json", "LICENSE", "README.md"].includes(path));
 check("the package holds the build, the readme and the package file", stray.length === 0, stray.length ? `also ${stray.join(", ")}` : `${paths.length} files, ${Math.round(pack.unpackedSize / 1024)} kB unpacked`);
