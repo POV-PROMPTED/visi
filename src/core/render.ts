@@ -39,6 +39,7 @@ export type Mounted = {
 
 const samePoint = (a: Pad, b: Pad) => a.pleasure === b.pleasure && a.arousal === b.arousal && a.dominance === b.dominance;
 const smooth = (t: number) => t * t * (3 - 2 * t);
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 // Read both boxes in the same viewport. CSS transforms, scrolling and remounts can move either one.
@@ -322,6 +323,7 @@ export function mount(canvas: HTMLCanvasElement, visi: { readonly state: VisiSta
     const gazeX = (mind.gaze.x + drawn.gazeX + dart) * GAZE_REACH.x * figure.wide;
     const gazeY = (mind.gaze.y + drawn.gazeY + 0.3 * dart) * GAZE_REACH.y * figure.half;
     program.set("uGaze", gazeX, gazeY);
+    program.set("uPupilLook", clamp(gazeX / Math.max(GAZE_REACH.x * figure.wide, 1e-3), -1, 1), clamp(gazeY / Math.max(GAZE_REACH.y * figure.half, 1e-3), -1, 1));
     program.set("uSway", mind.body.x * BODY_SWAY + accentSway(accents));
     program.set("uReach", headX * HEAD_REACH.x + 0.0035 * tremble, mind.head.y * HEAD_REACH.y + drawn.lift + 0.016 * bounce + 0.02 * pop);
     program.set("uZoom", 1 + LEAN_ZOOM * temperament.leanIn * mind.interest + drawn.lean);
@@ -366,6 +368,7 @@ export function mount(canvas: HTMLCanvasElement, visi: { readonly state: VisiSta
     program.setList("uPatch", 4, patches);
     program.set("uSlide", DRIFT.slide);
     program.set("uGlow", p.glow * feel.glow);
+    program.set("uEyeDetail", Number.isFinite(p.eyeDetail) ? Math.min(1, Math.max(0, p.eyeDetail!)) : DEFAULTS.eyeDetail);
     program.set("uSoft", p.soft);
     const ballLight = Number.isFinite(p.ballLight) ? Math.min(1.5, Math.max(0, p.ballLight)) : DEFAULTS.ballLight;
     program.set("uBallLight", ballLight);

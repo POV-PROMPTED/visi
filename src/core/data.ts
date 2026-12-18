@@ -19,6 +19,8 @@ export type Params = {
   chin: number;
   /** Eye scale on both the figure and gathered ball, from 0.6 to 1.4. 1 keeps each figure's drawn size. */
   eyeScale?: number;
+  /** Small shaded pupils, 0 to 1. 0 keeps each figure's original glowing eyes. */
+  eyeDetail?: number;
   /** Eye glow, 0 to 1.5. */
   glow: number;
   /** Edge softness. 0.5 is a fade 0.0025 units wide. */
@@ -38,6 +40,7 @@ export const DEFAULTS: Required<Params> = {
   spins: 2,
   chin: 0.45,
   eyeScale: 1,
+  eyeDetail: 0,
   glow: 0.7,
   soft: 0.5,
   ballLight: 1,

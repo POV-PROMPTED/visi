@@ -272,6 +272,27 @@ function fakeCanvas() {
   check("a call with a number missing, with a name alone or with plain text shows nothing and says what is needed", visi.state === before && [missing, named, junk].every((line) => line.startsWith("No feeling was shown.") && line.includes('"pleasure", "arousal" and "dominance"')), missing);
 }
 
+// Optional eye detail stays off for the original Visi look and reaches the shader when requested.
+{
+  const { canvas: plainCanvas, seen: plain } = fakeCanvas();
+  const plainView = mount(plainCanvas, createVisi({ figure: "sprout" }));
+  nextFrame(1000);
+  check("eye detail defaults to the original featureless eyes", plain.uniforms.uEyeDetail?.[0] === 0, JSON.stringify(plain.uniforms.uEyeDetail));
+  plainView.destroy();
+
+  const { canvas, seen } = fakeCanvas();
+  const view = mount(canvas, createVisi({ figure: "sprout" }), { params: { eyeDetail: 0.35 } });
+  nextFrame(1000);
+  check("eye detail is passed to the renderer when selected", seen.uniforms.uEyeDetail?.[0] === 0.35, JSON.stringify(seen.uniforms.uEyeDetail));
+  view.destroy();
+
+  const capped = fakeCanvas();
+  const cappedView = mount(capped.canvas, createVisi({ figure: "sprout" }), { params: { eyeDetail: 2 } });
+  nextFrame(1000);
+  check("eye detail cannot exceed its documented maximum", capped.seen.uniforms.uEyeDetail?.[0] === 1, JSON.stringify(capped.seen.uniforms.uEyeDetail));
+  cappedView.destroy();
+}
+
 /**
  * Runs the render loop for `seconds` at 60 frames a second, with the calls in `script` made at their moments.
  * The chances the figure takes are drawn from `seed`. Returns what the shader was told on every frame.
@@ -427,6 +448,13 @@ function played(script, seconds, seed = 7, options = {}) {
     check(`${name} keeps its expression, colours and spikes`, ["uEyeForm", "uLids", "uRamp", "uFur", "uSpike"].every(key =>
       quiet.every((frame, i) => frame[key].every((n, j) => n === full[i][key][j]))));
   }
+}
+
+{
+  const gaze = played([{ at: 0, run: visi => visi.think() }], 1.5, 19, { figure: "sprout" }).frames.map(frame => JSON.parse(frame).uPupilLook);
+  check("pupil direction follows the animated gaze while staying in its normalized range",
+    gaze.every(([x, y]) => Math.abs(x) <= 1 && Math.abs(y) <= 1) && gaze.some(([x, y]) => Math.hypot(x, y) > 0.05),
+    `${gaze.length} measured frames`);
 }
 
 // The loop on a canvas.

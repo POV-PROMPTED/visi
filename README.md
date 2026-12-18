@@ -492,6 +492,8 @@ The default `label` is "A figure with two glowing eyes".
 
 `params.eyeScale` scales both eyes together from `0.6` to `1.4` on the figure and gathered ball. The default `1` preserves each figure's drawn size. Feelings and gaze still animate normally, and the eyes are kept within the face.
 
+`params.eyeDetail` adds small dark pupils that follow the figure's gaze, from `0` to `1`. The default `0` preserves the original glowing-eye style. This is an optional appearance setting; it does not change a figure's eye shape or emotion.
+
 When the user's system asks for reduced motion, the component renders still frames.
 
 ### The agent tool
