@@ -327,10 +327,11 @@ export function mount(canvas: HTMLCanvasElement, visi: { readonly state: VisiSta
     program.set("uZoom", 1 + LEAN_ZOOM * temperament.leanIn * mind.interest + drawn.lean);
     // The eyes. A feeling can only grow them as far as the face has room.
     const eyes = figure.eyes;
-    const widest = drawn.eyeSize * drawn.eyeWide * (1 + Math.max(drawn.uneven, 0));
+    const eyeScale = Number.isFinite(p.eyeScale) ? Math.min(1.4, Math.max(0.6, p.eyeScale!)) : DEFAULTS.eyeScale;
+    const widest = drawn.eyeSize * eyeScale * drawn.eyeWide * (1 + Math.max(drawn.uneven, 0));
     program.set("uEye", eyes.x, eyes.y, eyes.halfWide, eyes.halfTall);
     program.set("uPill", eyes.pill);
-    program.set("uEyeSize", drawn.eyeSize * Math.min(1, eyeRoom(figure, Math.abs(gazeX)) / Math.max(widest, 1e-3)));
+    program.set("uEyeSize", drawn.eyeSize * eyeScale * Math.min(1, eyeRoom(figure, Math.abs(gazeX)) / Math.max(widest, 1e-3)));
     // A head says how far its eyes' outer corners are lowered. A feeling says how far it raises them, and the shader takes the angle raised.
     program.set("uEyeForm", drawn.eyeWide, drawn.eyeTall, ((eyes.swing * drawn.eyeTilt - eyes.tilt) * Math.PI) / 180, drawn.uneven);
     program.set("uLids", drawn.lidTop, drawn.lidTopLean, drawn.lidBottom, drawn.lidBottomLean);

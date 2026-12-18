@@ -315,6 +315,23 @@ function played(script, seconds, seed = 7, options = {}) {
     && tooDim.seen.uniforms.uBallLight?.[0] === 0 && invalid.seen.uniforms.uBallLight?.[0] === 1);
 }
 
+// Eye scale affects both the drawn figure and gathered ball without changing the default face.
+{
+  const native = played([], 0, 7);
+  const smaller = played([], 0, 7, { render: { params: { eyeScale: 0.8 } } });
+  const larger = played([], 0, 7, { render: { params: { eyeScale: 1.2 } } });
+  const tooLarge = played([], 0, 7, { render: { params: { eyeScale: 2 } } });
+  const tooSmall = played([], 0, 7, { render: { params: { eyeScale: 0 } } });
+  const invalid = played([], 0, 7, { render: { params: { eyeScale: Number.NaN } } });
+  const base = native.seen.uniforms.uEyeSize?.[0];
+  const near = (actual, expected) => Math.abs(actual - expected) < 1e-8;
+  check("eye scale defaults to the source face and can tune both eyes together", near(smaller.seen.uniforms.uEyeSize?.[0], base * 0.8)
+    && near(larger.seen.uniforms.uEyeSize?.[0], base * 1.2),
+    `default ${base}, tuned ${smaller.seen.uniforms.uEyeSize?.[0]} and ${larger.seen.uniforms.uEyeSize?.[0]}`);
+  check("eye scale is bounded and invalid values fall back cleanly", near(tooLarge.seen.uniforms.uEyeSize?.[0], base * 1.4)
+    && near(tooSmall.seen.uniforms.uEyeSize?.[0], base * 0.6) && near(invalid.seen.uniforms.uEyeSize?.[0], base));
+}
+
 // A ref can be empty on mount. Its element may move without a React render.
 {
   const { canvas, seen } = fakeCanvas();

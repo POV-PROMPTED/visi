@@ -490,6 +490,8 @@ The default `label` is "A figure with two glowing eyes".
 
 `params.ballLight` sets the directional shading and broad surface glint on the gathered ball from `0` to `1.5`. The default `1` keeps the original Visi lighting. Raise it to add more depth; it does not change the figure's colours, eyes, or shape.
 
+`params.eyeScale` scales both eyes together from `0.6` to `1.4` on the figure and gathered ball. The default `1` preserves each figure's drawn size. Feelings and gaze still animate normally, and the eyes are kept within the face.
+
 When the user's system asks for reduced motion, the component renders still frames.
 
 ### The agent tool
