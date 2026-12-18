@@ -31,6 +31,8 @@ export type Params = {
   ballLight?: number;
   /** Soft blue-green light gathered along the ball's grazing-angle rim. */
   ballRim?: number;
+  /** Clear-coated softbox reflection on the gathered ball, from 0 to 1. 0 keeps the existing finish. */
+  ballCoat?: number;
   /** Rolling surface swelling on the gathered ball (0.5 to 2.5). 1 keeps the original contour motion. */
   ballShape?: number;
 };
@@ -52,6 +54,7 @@ export const DEFAULTS: Required<Params> = {
   soft: 0.5,
   ballLight: 1,
   ballRim: 0,
+  ballCoat: 0,
   ballShape: 1,
 };
 

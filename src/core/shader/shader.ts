@@ -50,6 +50,7 @@ uniform vec2 uPupilLook;
 uniform float uSoft;
 uniform float uBallLight;
 uniform float uBallRim;   // restrained blue-green light gathered at the ball's grazing-angle edge
+uniform float uBallCoat;  // softbox reflection strength on the gathered ball, 0 to 1
 uniform float uBreath;   // -1 to 1
 uniform vec2 uGaze;      // how far the eyes have slid across the face, in units
 uniform float uSway;     // sideways shift of the shoulders, in units
@@ -561,6 +562,9 @@ void main() {
       float light = max(uBallLight, 0.0);
       vec3 litBall = headColor * (1.0 - 0.32 * light + 0.32 * light * diffuse) + vec3(1.0) * (0.16 * light * specular);
       litBall += vec3(0.72, 0.88, 1.0) * (0.05 * light * softbox);
+      float coatPower = mix(3.5, 18.0, uBallCoat);
+      float coatReflection = pow(max(dot(reflect(-softboxLight, ballNormal), vec3(0.0, 0.0, 1.0)), 0.0), coatPower);
+      litBall += vec3(0.82, 0.94, 1.0) * (0.16 * uBallCoat * coatReflection);
       float rimLight = pow(1.0 - facing, 2.4) * uBallRim * 0.38;
       litBall += vec3(0.25, 0.72, 0.78) * rimLight;
       headColor = mix(headColor, litBall, ballBlend);

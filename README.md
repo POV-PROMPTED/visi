@@ -492,6 +492,8 @@ The default `label` is "A figure with two glowing eyes".
 
 `params.ballRim` adds a soft blue-green grazing-angle light to the gathered ball from `0` to `1`. The default `0` preserves the original edge lighting. It affects the ball material only; the face, eyes, and figure form are unchanged.
 
+`params.ballCoat` adds a softbox reflection to the gathered ball from `0` to `1`. The default `0` preserves the existing finish; higher values make the highlight tighter and brighter without changing the colour flow, eye lighting, or contour.
+
 `params.ballShape` scales the slow rolling swells on the gathered ball from `0.5` to `2.5`. The default `1` preserves the original contour motion. Higher values make the orb silhouette more organic while retaining the same smooth signed-distance surface and continuous animation.
 
 `params.eyeScale` scales both eyes together from `0.6` to `1.4` on the figure and gathered ball. The default `1` preserves each figure's drawn size. Feelings and gaze still animate normally, and the eyes are kept within the face.

@@ -351,6 +351,20 @@ function played(script, seconds, seed = 7, options = {}) {
     && tooDim.seen.uniforms.uBallLight?.[0] === 0 && invalid.seen.uniforms.uBallLight?.[0] === 1);
 }
 
+// Clearcoat is an optional, independently bounded finish on the gathered ball.
+{
+  const native = played([], 0);
+  const coated = played([], 0, 7, { render: { params: { ballCoat: 0.45 } } });
+  const tooHigh = played([], 0, 7, { render: { params: { ballCoat: 1.5 } } });
+  const tooLow = played([], 0, 7, { render: { params: { ballCoat: -0.5 } } });
+  const invalid = played([], 0, 7, { render: { params: { ballCoat: Number.NaN } } });
+  check("ball coat defaults to the original finish and can be tuned separately", native.seen.uniforms.uBallCoat?.[0] === 0
+    && coated.seen.uniforms.uBallCoat?.[0] === 0.45,
+    `default ${native.seen.uniforms.uBallCoat?.[0]}, tuned ${coated.seen.uniforms.uBallCoat?.[0]}`);
+  check("ball coat is bounded and invalid values fall back cleanly", tooHigh.seen.uniforms.uBallCoat?.[0] === 1
+    && tooLow.seen.uniforms.uBallCoat?.[0] === 0 && invalid.seen.uniforms.uBallCoat?.[0] === 0);
+}
+
 // Eye scale affects both the drawn figure and gathered ball without changing the default face.
 {
   const native = played([], 0, 7);
