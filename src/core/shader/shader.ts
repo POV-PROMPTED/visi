@@ -234,6 +234,8 @@ vec3 waveAt(vec2 fig) {
 struct EyePaint {
   float core;
   float glow;
+  float iris;
+  float irisEdge;
   float pupil;
   float glint;
   float volume;
@@ -261,8 +263,12 @@ EyePaint eye(vec2 at, float side, float open, float aa) {
   d = smax(smax(d, upper, blend), lower, blend);
   float core = 1.0 - smoothstep(-aa, aa, d);
   vec2 pupilAt = at / own - uPupilLook * vec2(0.15, 0.12);
+  float irisD = length(pupilAt / vec2(0.72, 0.78)) - 1.0;
+  float iris = (1.0 - smoothstep(-aa / mean, aa / mean, irisD)) * core * awake;
+  float irisEdgeD = abs(irisD + 0.025) - 0.045;
+  float irisEdge = (1.0 - smoothstep(-aa / mean, aa / mean, irisEdgeD)) * iris;
   float pupilD = length(pupilAt / vec2(0.28, 0.40)) - 1.0;
-  float pupil = (1.0 - smoothstep(-aa / mean, aa / mean, pupilD)) * core * smoothstep(0.2, 0.8, open);
+  float pupil = (1.0 - smoothstep(-aa / mean, aa / mean, pupilD)) * core * awake;
   float glintD = length((pupilAt - vec2(-0.12, 0.17)) / vec2(0.10, 0.13)) - 1.0;
   float glint = (1.0 - smoothstep(-aa / mean, aa / mean, glintD)) * pupil;
   vec2 dome = at / own;
@@ -270,6 +276,8 @@ EyePaint eye(vec2 at, float side, float open, float aa) {
   EyePaint paint;
   paint.core = core;
   paint.glow = exp(-max(d, 0.0) / (0.6 * mean));
+  paint.iris = iris;
+  paint.irisEdge = irisEdge;
   paint.pupil = pupil;
   paint.glint = glint;
   paint.volume = mix(1.0, domeLight, uEyeVolume);
@@ -557,8 +565,15 @@ void main() {
       EyePaint right = eye(spun.xy / eyeScale - eyeRight, 1.0, uOpen.y, aa);
       float glow = max(left.glow, right.glow) * uGlow * facing;
       float core = max(left.core, right.core);
+      float iris = max(left.iris, right.iris) * uEyeDetail;
+      float irisEdge = max(left.irisEdge, right.irisEdge) * uEyeDetail;
       headColor = mix(headColor, vec3(1.0), clamp(glow * 0.75, 0.0, 1.0));
       headColor = mix(headColor, vec3(min(left.volume, right.volume)), core);
+      // Eye detail grows a palette-matched iris and a soft dark limbal edge
+      // around the existing pupil, keeping each figure's eye shape intact.
+      vec3 irisColor = mix(rampAt(0.62), vec3(0.025, 0.38, 0.52), 0.58);
+      headColor = mix(headColor, irisColor, iris * 0.92);
+      headColor = mix(headColor, vec3(0.015, 0.09, 0.13), irisEdge * 0.42);
       headColor = mix(headColor, vec3(0.035, 0.045, 0.075), max(left.pupil, right.pupil) * uEyeDetail);
       headColor = mix(headColor, vec3(1.0), max(left.glint, right.glint) * uEyeDetail * 0.85);
       headAlpha = max(headAlpha, core);
