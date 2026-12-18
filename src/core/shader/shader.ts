@@ -267,9 +267,9 @@ EyePaint eye(vec2 at, float side, float open, float aa) {
   vec2 pupilAt = at / own - uPupilLook * vec2(0.15, 0.12);
   vec2 irisAt = pupilAt / vec2(0.72, 0.78);
   float irisRadius = length(irisAt);
-  float irisAngle = atan(irisAt.y, irisAt.x);
-  float irisFibers = 0.5 + 0.5 * sin(irisAngle * 26.0 + sin(irisAngle * 7.0) * 1.6 + irisRadius * 11.0);
-  float irisFiberLight = smoothstep(0.24, 0.88, irisRadius) * irisFibers;
+  // Keep iris shading below the on-screen texture scale: a broad radial lift
+  // avoids the spoke-like shimmer of the previous high-frequency fiber field.
+  float irisFiberLight = (1.0 - smoothstep(0.18, 0.92, irisRadius)) * 0.55;
   float irisD = irisRadius - 1.0;
   float iris = (1.0 - smoothstep(-aa / mean, aa / mean, irisD)) * core * awake;
   float irisEdgeD = abs(irisD + 0.025) - 0.045;
@@ -577,10 +577,11 @@ void main() {
       float aa = 1.5 * px / eyeScale;
       EyePaint left = eye(spun.xy / eyeScale - eyeLeft, -1.0, uOpen.x, aa);
       EyePaint right = eye(spun.xy / eyeScale - eyeRight, 1.0, uOpen.y, aa);
+      float eyeFeatureStrength = clamp(1.5 * uEyeDetail, 0.0, 1.0);
       float glow = max(left.glow, right.glow) * uGlow * facing;
       float core = max(left.core, right.core);
-      float iris = max(left.iris, right.iris) * uEyeDetail;
-      float irisEdge = max(left.irisEdge, right.irisEdge) * uEyeDetail;
+      float iris = max(left.iris, right.iris) * eyeFeatureStrength;
+      float irisEdge = max(left.irisEdge, right.irisEdge) * eyeFeatureStrength;
       headColor = mix(headColor, vec3(1.0), clamp(glow * 0.75, 0.0, 1.0));
       headColor = mix(headColor, vec3(min(left.volume, right.volume)), core);
       // Eye detail grows a palette-matched iris and a soft dark limbal edge
@@ -589,10 +590,10 @@ void main() {
       vec3 irisColor = mix(rampAt(0.62), vec3(0.025, 0.38, 0.52), 0.58);
       irisColor *= 0.92 + irisFiberLight * 0.14;
       headColor = mix(headColor, irisColor, iris * 0.92);
-      headColor = mix(headColor, vec3(0.94, 0.98, 1.0), max(left.cornea, right.cornea) * uEyeDetail * 0.24);
+      headColor = mix(headColor, vec3(0.94, 0.98, 1.0), max(left.cornea, right.cornea) * eyeFeatureStrength * 0.24);
       headColor = mix(headColor, vec3(0.015, 0.09, 0.13), irisEdge * 0.42);
-      headColor = mix(headColor, vec3(0.035, 0.045, 0.075), max(left.pupil, right.pupil) * uEyeDetail);
-      headColor = mix(headColor, vec3(1.0), max(left.glint, right.glint) * uEyeDetail * 0.85);
+      headColor = mix(headColor, vec3(0.035, 0.045, 0.075), max(left.pupil, right.pupil) * eyeFeatureStrength);
+      headColor = mix(headColor, vec3(1.0), max(left.glint, right.glint) * eyeFeatureStrength * 0.85);
       headAlpha = max(headAlpha, core);
     }
     paint = headColor * headAlpha + paint * (1.0 - cover);
