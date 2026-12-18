@@ -500,6 +500,19 @@ void main() {
     // Near a sprout the head keeps its full colour, so the two read as one piece.
     float rooted = uBlobs.x * (1.0 - smoothstep(0.0, 0.03, sprout.x));
     vec3 headColor = headColour(share, rim * (1.0 - rooted));
+    // The ball is a smooth, luminous surface, but its moving colour ramp can
+    // read as a flat sticker on dark screens. Give only the gathered ball a
+    // restrained fixed key light and broad specular glint; the living ramp,
+    // expressions and figure lighting remain unchanged.
+    float ballBlend = smoothstep(0.45, 0.95, gShape);
+    if (ballBlend > 0.0 && hit) {
+      vec3 ballNormal = normalize(gSpin * normal);
+      vec3 keyLight = normalize(vec3(-0.48, 0.58, 0.66));
+      float diffuse = max(dot(ballNormal, keyLight), 0.0);
+      float specular = pow(max(dot(reflect(-keyLight, ballNormal), vec3(0.0, 0.0, 1.0)), 0.0), 28.0);
+      vec3 litBall = headColor * (0.68 + 0.32 * diffuse) + vec3(1.0) * (0.16 * specular);
+      headColor = mix(headColor, litBall, ballBlend);
+    }
     // The crown pales towards its outline.
     headAlpha *= 1.0 - 0.45 * (1.0 - rooted) * rim * rim * smoothstep(-0.5, 0.5, share.y);
     // A softer edge fades the whole head out towards its outline, and lets what is behind show through the fade.
