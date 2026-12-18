@@ -496,6 +496,8 @@ The default `label` is "A figure with two glowing eyes".
 
 `params.eyeDetail` adds small dark pupils and a soft catchlight that follow the figure's gaze, from `0` to `1`. The default `0` preserves the original glowing-eye style. This is an optional appearance setting; it does not change a figure's eye shape or emotion.
 
+`params.eyeVolume` adds subtle dome shading to the white of each eye, from `0` to `1`. The default `0` preserves the flat eye surface.
+
 When the user's system asks for reduced motion, the component renders still frames.
 
 ### The agent tool
