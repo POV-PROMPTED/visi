@@ -224,12 +224,12 @@ vec3 waveAt(vec2 fig) {
   return normalize(vec3(fig.x * 1.7, (fig.y - uBody.x + 0.05) * 2.3, 0.5));
 }
 
-// One eye. Returns the solid core, its glow, and a small gaze-following pupil.
+// One eye. Returns the solid core, its glow, a small gaze-following pupil, and a catchlight.
 // side is -1 for the left eye and 1 for the right. An open eye is the head's
 // own eye, an oval or a pill, turned about its middle and cut flat by
 // a lid above and a lid below when the feeling brings them in. A shut one is a
 // level dash.
-vec3 eye(vec2 at, float side, float open, float aa) {
+vec4 eye(vec2 at, float side, float open, float aa) {
   // With an uneven pair the right eye grows and the left shrinks a little.
   vec2 own = uEye.zw * uEyeSize * (1.0 + uEyeForm.w * (side > 0.0 ? 1.0 : -0.4));
   // One length for the eye's size whatever its shape.
@@ -253,7 +253,9 @@ vec3 eye(vec2 at, float side, float open, float aa) {
   vec2 pupilAt = at / own - uPupilLook * vec2(0.15, 0.12);
   float pupilD = length(pupilAt / vec2(0.28, 0.40)) - 1.0;
   float pupil = (1.0 - smoothstep(-aa / mean, aa / mean, pupilD)) * core * smoothstep(0.2, 0.8, open);
-  return vec3(core, exp(-max(d, 0.0) / (0.6 * mean)), pupil);
+  float glintD = length((pupilAt - vec2(-0.12, 0.17)) / vec2(0.10, 0.13)) - 1.0;
+  float glint = (1.0 - smoothstep(-aa / mean, aa / mean, glintD)) * pupil;
+  return vec4(core, exp(-max(d, 0.0) / (0.6 * mean)), pupil, glint);
 }
 
 vec4 bodyLayer(vec2 p, vec3 headAt, vec3 pivot, float soft, float needles, float px) {
@@ -531,13 +533,14 @@ void main() {
     headColor = mix(headColor, vec3(1.0), 0.6 * lifted);
     if (hit && (gSpin * normal).z > 0.0) {
       float aa = 1.5 * px / eyeScale;
-      vec3 left = eye(spun.xy / eyeScale - eyeLeft, -1.0, uOpen.x, aa);
-      vec3 right = eye(spun.xy / eyeScale - eyeRight, 1.0, uOpen.y, aa);
+      vec4 left = eye(spun.xy / eyeScale - eyeLeft, -1.0, uOpen.x, aa);
+      vec4 right = eye(spun.xy / eyeScale - eyeRight, 1.0, uOpen.y, aa);
       float glow = max(left.y, right.y) * uGlow * facing;
       float core = max(left.x, right.x);
       headColor = mix(headColor, vec3(1.0), clamp(glow * 0.75, 0.0, 1.0));
       headColor = mix(headColor, vec3(1.0), core);
       headColor = mix(headColor, vec3(0.035, 0.045, 0.075), max(left.z, right.z) * uEyeDetail);
+      headColor = mix(headColor, vec3(1.0), max(left.w, right.w) * uEyeDetail * 0.85);
       headAlpha = max(headAlpha, core);
     }
     paint = headColor * headAlpha + paint * (1.0 - cover);
