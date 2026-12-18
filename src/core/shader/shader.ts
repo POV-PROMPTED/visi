@@ -590,8 +590,9 @@ void main() {
       float irisEdge = max(left.irisEdge, right.irisEdge) * eyeFeatureStrength;
       headColor = mix(headColor, vec3(1.0), clamp(glow * 0.75, 0.0, 1.0));
       vec3 raisedSclera = mix(rampAt(0.62), vec3(min(left.volume, right.volume)), uEyeWhite);
-      vec3 embeddedSclera = mix(headColor, raisedSclera, 0.16);
-      vec3 sclera = mix(raisedSclera, embeddedSclera, uEyeEmbed);
+      // At full embedding, the sclera follows the lit surface exactly. A
+      // partial blend leaves a little raised color for more toy-like eyes.
+      vec3 sclera = mix(raisedSclera, headColor, uEyeEmbed);
       headColor = mix(headColor, sclera, core);
       // Eye detail grows a palette-matched iris and a soft dark limbal edge
       // around the existing pupil, keeping each figure's eye shape intact.

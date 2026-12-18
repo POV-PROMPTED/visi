@@ -504,7 +504,7 @@ The default `label` is "A figure with two glowing eyes".
 
 `params.eyeWhite` blends the eye's sclera between Visi's current palette (`0`) and its original white (`1`). The default `1` preserves the original appearance. Use values near `0.55` to soften contrast while keeping the eyes readable.
 
-`params.eyeEmbed` blends the sclera into the already shaded head surface (`0` keeps the raised-eye appearance; `1` integrates most of its fill with the head). The default `0` preserves the previous appearance. Iris, pupil, gaze and expression remain separate layers.
+`params.eyeEmbed` blends the sclera into the already shaded head surface (`0` keeps the raised-eye appearance; `1` matches the sclera to the shaded surface). The default `0` preserves the previous appearance. Iris, pupil, gaze and expression remain separate layers.
 
 When the user's system asks for reduced motion, the component renders still frames.
 
