@@ -207,7 +207,9 @@ export function mount(canvas: HTMLCanvasElement, visi: { readonly state: VisiSta
     if (!still) clock += moving;
 
     const size = { width: canvas.clientWidth, height: canvas.clientHeight };
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Raymarched outlines and eyes benefit from more than 2x on dense displays.
+    // Cap at 3x to keep the additional fragment work bounded on high-DPI devices.
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
     const width = Math.round(size.width * dpr);
     const height = Math.round(size.height * dpr);
     if (canvas.width !== width || canvas.height !== height) {
