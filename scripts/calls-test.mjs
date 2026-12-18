@@ -81,7 +81,22 @@ function fakeCanvas() {
     },
     { get: (target, key) => target[key] ?? (typeof key === "string" && /^[A-Z_0-9]+$/.test(key) ? 0 : () => {}) },
   );
-  return { canvas: { getContext: () => gl, clientWidth: 800, clientHeight: 880, width: 0, height: 0, getBoundingClientRect: () => ({ left: 0, top: 0 }) }, seen };
+  const canvas = { getContext: () => gl, clientWidth: 800, clientHeight: 880, width: 0, height: 0, getBoundingClientRect: () => ({ left: 0, top: 0 }) };
+  return { canvas, seen };
+}
+
+// Supersampling never falls below 2.5x, never exceeds 3x, and respects denser displays.
+{
+  const originalDpr = window.devicePixelRatio;
+  for (const [dpr, effectiveDpr] of [[1, 2.5], [1.25, 2.5], [1.5, 2.5], [2, 2.5], [2.75, 2.75], [3, 3], [4, 3]]) {
+    window.devicePixelRatio = dpr;
+    const { canvas } = fakeCanvas();
+    const mounted = mount(canvas, createVisi({ figure: "sentinel" }));
+    nextFrame(1000);
+    check(`DPR ${dpr} draws at effective DPR ${effectiveDpr}`, canvas.width === Math.round(canvas.clientWidth * effectiveDpr) && canvas.height === Math.round(canvas.clientHeight * effectiveDpr), `${canvas.width}×${canvas.height}`);
+    mounted.destroy();
+  }
+  window.devicePixelRatio = originalDpr;
 }
 
 // The resting mood left out, and the eleven feelings.

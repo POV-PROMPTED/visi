@@ -209,11 +209,12 @@ export function mount(canvas: HTMLCanvasElement, visi: { readonly state: VisiSta
 
     const size = { width: canvas.clientWidth, height: canvas.clientHeight };
     // Raymarched outlines and eyes benefit from more than 2x on dense displays.
+    // A 2.5x floor sharpens the eye rings and silhouette on standard-DPI screens.
     // Cap at 3x to keep the additional fragment work bounded on high-DPI devices.
     // Supersample the raymarched face on ordinary displays too. The orb can
     // occupy most of the canvas, so a 1x buffer makes its curved edge and
     // narrow eye shapes look visibly coarse on standard-DPI screens.
-    const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
+    const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2.5), 3);
     const width = Math.round(size.width * dpr);
     const height = Math.round(size.height * dpr);
     if (canvas.width !== width || canvas.height !== height) {
