@@ -236,6 +236,7 @@ struct EyePaint {
   float glow;
   float iris;
   float irisEdge;
+  float irisFiberLight;
   float pupil;
   float glint;
   float volume;
@@ -263,7 +264,12 @@ EyePaint eye(vec2 at, float side, float open, float aa) {
   d = smax(smax(d, upper, blend), lower, blend);
   float core = 1.0 - smoothstep(-aa, aa, d);
   vec2 pupilAt = at / own - uPupilLook * vec2(0.15, 0.12);
-  float irisD = length(pupilAt / vec2(0.72, 0.78)) - 1.0;
+  vec2 irisAt = pupilAt / vec2(0.72, 0.78);
+  float irisRadius = length(irisAt);
+  float irisAngle = atan(irisAt.y, irisAt.x);
+  float irisFibers = 0.5 + 0.5 * sin(irisAngle * 26.0 + sin(irisAngle * 7.0) * 1.6 + irisRadius * 11.0);
+  float irisFiberLight = smoothstep(0.24, 0.88, irisRadius) * irisFibers;
+  float irisD = irisRadius - 1.0;
   float iris = (1.0 - smoothstep(-aa / mean, aa / mean, irisD)) * core * awake;
   float irisEdgeD = abs(irisD + 0.025) - 0.045;
   float irisEdge = (1.0 - smoothstep(-aa / mean, aa / mean, irisEdgeD)) * iris;
@@ -278,6 +284,7 @@ EyePaint eye(vec2 at, float side, float open, float aa) {
   paint.glow = exp(-max(d, 0.0) / (0.6 * mean));
   paint.iris = iris;
   paint.irisEdge = irisEdge;
+  paint.irisFiberLight = irisFiberLight;
   paint.pupil = pupil;
   paint.glint = glint;
   paint.volume = mix(1.0, domeLight, uEyeVolume);
@@ -571,7 +578,9 @@ void main() {
       headColor = mix(headColor, vec3(min(left.volume, right.volume)), core);
       // Eye detail grows a palette-matched iris and a soft dark limbal edge
       // around the existing pupil, keeping each figure's eye shape intact.
+      float irisFiberLight = max(left.irisFiberLight, right.irisFiberLight);
       vec3 irisColor = mix(rampAt(0.62), vec3(0.025, 0.38, 0.52), 0.58);
+      irisColor *= 0.92 + irisFiberLight * 0.14;
       headColor = mix(headColor, irisColor, iris * 0.92);
       headColor = mix(headColor, vec3(0.015, 0.09, 0.13), irisEdge * 0.42);
       headColor = mix(headColor, vec3(0.035, 0.045, 0.075), max(left.pupil, right.pupil) * uEyeDetail);
