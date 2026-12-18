@@ -488,6 +488,8 @@ Without `side`, each sideways movement goes the opposite way from the previous o
 
 The default `label` is "A figure with two glowing eyes".
 
+`params.ballLight` sets the directional shading and broad surface glint on the gathered ball from `0` to `1.5`. The default `1` keeps the original Visi lighting. Raise it to add more depth; it does not change the figure's colours, eyes, or shape.
+
 When the user's system asks for reduced motion, the component renders still frames.
 
 ### The agent tool
