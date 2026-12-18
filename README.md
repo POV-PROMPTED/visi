@@ -482,6 +482,7 @@ Without `side`, each sideways movement goes the opposite way from the previous o
 | `target` | A React ref to a DOM element or a fixed `{ x, y }` turn. Clear with `null` or omit to use the pointer setting. |
 | `framing` | `"bust"` (default) or `"face"` for a close crop. |
 | `still` | Renders still frames. The avatar does not animate, blink or follow the pointer. |
+| `params` | Partial renderer settings (`glow`, `soft`, and other Visi render parameters), useful for tuning the same character to its display size and background. |
 | `className`, `style` | Passed to the canvas element |
 | `label` | The accessible label a screen reader reads for the canvas |
 

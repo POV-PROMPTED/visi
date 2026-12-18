@@ -1,5 +1,6 @@
 // Everything an installing app can import.
 export { Visi, useVisi } from "./visi.tsx";
+export type { Params } from "../core/data.ts";
 export { createVisi, type AccentSettings, type Form, type Preset, type VisiOptions, type VisiState, type VisiStore } from "../core/state.ts";
 export { expressTool, type ExpressTool } from "../core/express.ts";
 export { ACCENT_NAMES, type AccentName } from "../core/accents.ts";
