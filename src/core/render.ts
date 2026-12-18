@@ -372,6 +372,7 @@ export function mount(canvas: HTMLCanvasElement, visi: { readonly state: VisiSta
     program.set("uEyeDetail", Number.isFinite(p.eyeDetail) ? Math.min(1, Math.max(0, p.eyeDetail!)) : DEFAULTS.eyeDetail);
     program.set("uEyeVolume", Number.isFinite(p.eyeVolume) ? Math.min(1, Math.max(0, p.eyeVolume!)) : DEFAULTS.eyeVolume);
     program.set("uEyeWhite", Number.isFinite(p.eyeWhite) ? Math.min(1, Math.max(0, p.eyeWhite!)) : DEFAULTS.eyeWhite);
+    program.set("uEyeEmbed", Number.isFinite(p.eyeEmbed) ? Math.min(1, Math.max(0, p.eyeEmbed!)) : DEFAULTS.eyeEmbed);
     program.set("uSoft", p.soft);
     const ballLight = Number.isFinite(p.ballLight) ? Math.min(1.5, Math.max(0, p.ballLight)) : DEFAULTS.ballLight;
     program.set("uBallLight", ballLight);

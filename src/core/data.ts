@@ -25,6 +25,8 @@ export type Params = {
   eyeVolume?: number;
   /** How much each eye's sclera stays white instead of picking up Visi's palette, from 0 to 1. */
   eyeWhite?: number;
+  /** How much the eye's sclera blends into the shaded head surface, from 0 (raised) to 1 (integrated). */
+  eyeEmbed?: number;
   /** Eye glow, 0 to 1.5. */
   glow: number;
   /** Edge softness. 0.5 is a fade 0.0025 units wide. */
@@ -53,6 +55,7 @@ export const DEFAULTS: Required<Params> = {
   eyeDetail: 0,
   eyeVolume: 0,
   eyeWhite: 1,
+  eyeEmbed: 0,
   glow: 0.7,
   soft: 0.5,
   ballLight: 1,
