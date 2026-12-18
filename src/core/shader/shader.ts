@@ -552,8 +552,11 @@ void main() {
       vec3 keyLight = normalize(vec3(-0.48, 0.58, 0.66));
       float diffuse = max(dot(ballNormal, keyLight), 0.0);
       float specular = pow(max(dot(reflect(-keyLight, ballNormal), vec3(0.0, 0.0, 1.0)), 0.0), 28.0);
+      vec3 softboxLight = normalize(vec3(0.58, 0.18, 0.79));
+      float softbox = pow(max(dot(reflect(-softboxLight, ballNormal), vec3(0.0, 0.0, 1.0)), 0.0), 9.0);
       float light = max(uBallLight, 0.0);
       vec3 litBall = headColor * (1.0 - 0.32 * light + 0.32 * light * diffuse) + vec3(1.0) * (0.16 * light * specular);
+      litBall += vec3(0.72, 0.88, 1.0) * (0.05 * light * softbox);
       float rimLight = pow(1.0 - facing, 2.4) * uBallRim * 0.38;
       litBall += vec3(0.25, 0.72, 0.78) * rimLight;
       headColor = mix(headColor, litBall, ballBlend);
