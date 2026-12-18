@@ -373,6 +373,8 @@ export function mount(canvas: HTMLCanvasElement, visi: { readonly state: VisiSta
     program.set("uSoft", p.soft);
     const ballLight = Number.isFinite(p.ballLight) ? Math.min(1.5, Math.max(0, p.ballLight)) : DEFAULTS.ballLight;
     program.set("uBallLight", ballLight);
+    const ballRim = Number.isFinite(p.ballRim) ? Math.min(1, Math.max(0, p.ballRim!)) : DEFAULTS.ballRim;
+    program.set("uBallRim", ballRim);
     const ballShape = Number.isFinite(p.ballShape) ? Math.min(2.5, Math.max(0.5, p.ballShape!)) : DEFAULTS.ballShape;
     program.set("uBallShape", ballShape);
     program.set("uBreath", Math.sin(clock * 1.3));

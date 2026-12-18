@@ -29,6 +29,8 @@ export type Params = {
   soft: number;
   /** Directional shading and broad surface glint on the gathered ball (0 to 1.5). 1 keeps the original light; higher values add depth. */
   ballLight?: number;
+  /** Soft blue-green light gathered along the ball's grazing-angle rim. */
+  ballRim?: number;
   /** Rolling surface swelling on the gathered ball (0.5 to 2.5). 1 keeps the original contour motion. */
   ballShape?: number;
 };
@@ -49,6 +51,7 @@ export const DEFAULTS: Required<Params> = {
   glow: 0.7,
   soft: 0.5,
   ballLight: 1,
+  ballRim: 0,
   ballShape: 1,
 };
 

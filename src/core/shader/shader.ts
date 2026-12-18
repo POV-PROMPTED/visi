@@ -49,6 +49,7 @@ uniform float uEyeVolume;
 uniform vec2 uPupilLook;
 uniform float uSoft;
 uniform float uBallLight;
+uniform float uBallRim;   // restrained blue-green light gathered at the ball's grazing-angle edge
 uniform float uBreath;   // -1 to 1
 uniform vec2 uGaze;      // how far the eyes have slid across the face, in units
 uniform float uSway;     // sideways shift of the shoulders, in units
@@ -538,6 +539,8 @@ void main() {
       float specular = pow(max(dot(reflect(-keyLight, ballNormal), vec3(0.0, 0.0, 1.0)), 0.0), 28.0);
       float light = max(uBallLight, 0.0);
       vec3 litBall = headColor * (1.0 - 0.32 * light + 0.32 * light * diffuse) + vec3(1.0) * (0.16 * light * specular);
+      float rimLight = pow(1.0 - facing, 2.4) * uBallRim * 0.38;
+      litBall += vec3(0.25, 0.72, 0.78) * rimLight;
       headColor = mix(headColor, litBall, ballBlend);
     }
     // The crown pales towards its outline.
