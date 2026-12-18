@@ -237,6 +237,7 @@ struct EyePaint {
   float iris;
   float irisEdge;
   float irisFiberLight;
+  float cornea;
   float pupil;
   float glint;
   float volume;
@@ -273,6 +274,8 @@ EyePaint eye(vec2 at, float side, float open, float aa) {
   float iris = (1.0 - smoothstep(-aa / mean, aa / mean, irisD)) * core * awake;
   float irisEdgeD = abs(irisD + 0.025) - 0.045;
   float irisEdge = (1.0 - smoothstep(-aa / mean, aa / mean, irisEdgeD)) * iris;
+  float corneaD = length((pupilAt - vec2(-0.14, 0.31)) / vec2(0.27, 0.105)) - 1.0;
+  float cornea = (1.0 - smoothstep(-0.08, 0.14, corneaD)) * iris;
   float pupilD = length(pupilAt / vec2(0.28, 0.40)) - 1.0;
   float pupil = (1.0 - smoothstep(-aa / mean, aa / mean, pupilD)) * core * awake;
   float glintD = length((pupilAt - vec2(-0.12, 0.17)) / vec2(0.10, 0.13)) - 1.0;
@@ -285,6 +288,7 @@ EyePaint eye(vec2 at, float side, float open, float aa) {
   paint.iris = iris;
   paint.irisEdge = irisEdge;
   paint.irisFiberLight = irisFiberLight;
+  paint.cornea = cornea;
   paint.pupil = pupil;
   paint.glint = glint;
   paint.volume = mix(1.0, domeLight, uEyeVolume);
@@ -585,6 +589,7 @@ void main() {
       vec3 irisColor = mix(rampAt(0.62), vec3(0.025, 0.38, 0.52), 0.58);
       irisColor *= 0.92 + irisFiberLight * 0.14;
       headColor = mix(headColor, irisColor, iris * 0.92);
+      headColor = mix(headColor, vec3(0.94, 0.98, 1.0), max(left.cornea, right.cornea) * uEyeDetail * 0.24);
       headColor = mix(headColor, vec3(0.015, 0.09, 0.13), irisEdge * 0.42);
       headColor = mix(headColor, vec3(0.035, 0.045, 0.075), max(left.pupil, right.pupil) * uEyeDetail);
       headColor = mix(headColor, vec3(1.0), max(left.glint, right.glint) * uEyeDetail * 0.85);
