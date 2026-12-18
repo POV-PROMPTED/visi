@@ -502,6 +502,8 @@ The default `label` is "A figure with two glowing eyes".
 
 `params.eyeVolume` adds subtle dome shading to the white of each eye, from `0` to `1`. The default `0` preserves the flat eye surface.
 
+`params.eyeWhite` blends the eye's sclera between Visi's current palette (`0`) and its original white (`1`). The default `1` preserves the original appearance. Use values near `0.55` to soften contrast while keeping the eyes readable.
+
 When the user's system asks for reduced motion, the component renders still frames.
 
 ### The agent tool

@@ -46,6 +46,7 @@ uniform vec2 uBlobs;          // 1 while any of them is out, and how softly neig
 uniform float uGlow;
 uniform float uEyeDetail;
 uniform float uEyeVolume;
+uniform float uEyeWhite;
 uniform vec2 uPupilLook;
 uniform float uSoft;
 uniform float uBallLight;
@@ -587,7 +588,8 @@ void main() {
       float iris = max(left.iris, right.iris) * eyeFeatureStrength;
       float irisEdge = max(left.irisEdge, right.irisEdge) * eyeFeatureStrength;
       headColor = mix(headColor, vec3(1.0), clamp(glow * 0.75, 0.0, 1.0));
-      headColor = mix(headColor, vec3(min(left.volume, right.volume)), core);
+      vec3 sclera = mix(rampAt(0.62), vec3(min(left.volume, right.volume)), uEyeWhite);
+      headColor = mix(headColor, sclera, core);
       // Eye detail grows a palette-matched iris and a soft dark limbal edge
       // around the existing pupil, keeping each figure's eye shape intact.
       float irisFiberLight = max(left.irisFiberLight, right.irisFiberLight);

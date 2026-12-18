@@ -23,6 +23,8 @@ export type Params = {
   eyeDetail?: number;
   /** Subtle dome shading on the white of each eye, from 0 to 1. */
   eyeVolume?: number;
+  /** How much each eye's sclera stays white instead of picking up Visi's palette, from 0 to 1. */
+  eyeWhite?: number;
   /** Eye glow, 0 to 1.5. */
   glow: number;
   /** Edge softness. 0.5 is a fade 0.0025 units wide. */
@@ -50,6 +52,7 @@ export const DEFAULTS: Required<Params> = {
   eyeScale: 1,
   eyeDetail: 0,
   eyeVolume: 0,
+  eyeWhite: 1,
   glow: 0.7,
   soft: 0.5,
   ballLight: 1,
