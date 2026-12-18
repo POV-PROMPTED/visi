@@ -366,6 +366,17 @@ function played(script, seconds, seed = 7) {
 
 // Measure repeated movement well after the entrance. Keep the shader's feeling channels intact.
 {
+  const renderFeeling = (faceStrength) => played([
+    { at: 0, run: (visi) => visi.feel("delighted", { over: 0.45, faceStrength }) },
+  ], 1.5).frames.map(frame => JSON.parse(frame));
+  const fullFace = renderFeeling(1);
+  const restrainedFace = renderFeeling(0);
+  const geometryKeys = ["uEyeForm", "uLids", "uHead", "uBody"];
+  const maxGeometryDifference = Math.max(...fullFace.flatMap((frame, i) => geometryKeys.flatMap(key =>
+    frame[key].map((value, j) => Math.abs(value - restrainedFace[i][key][j])))));
+  check("faceStrength passed after mount changes rendered feeling geometry while preserving the emotion palette",
+    maxGeometryDifference > 0.01 && fullFace.every((frame, i) => frame.uRamp.every((value, j) => value === restrainedFace[i].uRamp[j])));
+
   for (const [name, channel, axis] of [["delighted", "uReach", 1], ["angry", "uReach", 0], ["unsure", "uGaze", 0]]) {
     const run = (options, point = name) => played([
       { at: 0, run: (visi) => visi.feel(point, { over: 0.45, ...options }) },

@@ -131,8 +131,11 @@ export function mount(canvas: HTMLCanvasElement, visi: { readonly state: VisiSta
 
   // What it feels just now, part of the way between feelings while it changes.
   let point: Pad = visi.state.feeling ?? visi.state.restingMood;
-  const faceStrength = made?.live.faceStrength ?? 1;
-  const wanted = constrainFace(feelingAt(point, copyFeeling(FEELINGS.calm), feelings), faceStrength);
+  // `feel()` may change this after mount; read it in the render loop rather than
+  // capturing the initial value and silently ignoring later expression limits.
+  const faceStrength = () => made?.live.faceStrength ?? 1;
+  let appliedFaceStrength = faceStrength();
+  const wanted = constrainFace(feelingAt(point, copyFeeling(FEELINGS.calm), feelings), appliedFaceStrength);
   const base = copyFeeling(motionAt(wanted, made?.live.settleAt));
   const activity = { ...ACTIVITY_VALUES[visi.state.activity] };
   const feel = copyFeeling(wanted);
@@ -164,6 +167,11 @@ export function mount(canvas: HTMLCanvasElement, visi: { readonly state: VisiSta
   /** Moves the figure on by `dt` seconds, sets everything the shader reads and draws the frame. */
   const step = (dt: number) => {
     const state = visi.state;
+    const nextFaceStrength = faceStrength();
+    if (nextFaceStrength !== appliedFaceStrength) {
+      appliedFaceStrength = nextFaceStrength;
+      constrainFace(feelingAt(point, wanted, feelings), appliedFaceStrength);
+    }
     const still = live.still ?? false;
     const target = live.target;
     const face = live.framing === "face";
@@ -215,7 +223,7 @@ export function mount(canvas: HTMLCanvasElement, visi: { readonly state: VisiSta
       to = figureFor(pair);
       morph = 0;
       feelings = feelingsFor(shown, HEADS[pair.head].feelings);
-      constrainFace(feelingAt(point, wanted, feelings), faceStrength);
+      constrainFace(feelingAt(point, wanted, feelings), appliedFaceStrength);
     }
     if (morph < 1) {
       morph = still ? 1 : Math.min(1, morph + dt / MORPH_TIME);
@@ -257,7 +265,7 @@ export function mount(canvas: HTMLCanvasElement, visi: { readonly state: VisiSta
     if (moved) {
       const far = Math.hypot(next.pleasure - point.pleasure, next.arousal - point.arousal, next.dominance - point.dominance);
       point = next;
-      feelingAt(point, wanted, feelings);
+      constrainFace(feelingAt(point, wanted, feelings), appliedFaceStrength);
       // A short move in the space gets a share of the push, and a slower change a smaller one.
       if (!still) popSpeed += POP.kick * wanted.pop * Math.min(1, far / POP_REACH) * Math.min(1, POP_FULL / over);
     }
@@ -281,7 +289,7 @@ export function mount(canvas: HTMLCanvasElement, visi: { readonly state: VisiSta
         pop += popSpeed * (dt / steps);
       }
     }
-    layered(base, activity, feel, faceStrength);
+    layered(base, activity, feel, appliedFaceStrength);
     // An activity sets the colours' pace and an accent gives it a short push. Both are counted into the distance travelled.
     if (!still) flowing(flowed, feel, p.flow, accents, moving);
     // An accent is added to the eased feeling and never changes it.
