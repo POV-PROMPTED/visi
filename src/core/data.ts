@@ -21,11 +21,13 @@ export type Params = {
   glow: number;
   /** Edge softness. 0.5 is a fade 0.0025 units wide. */
   soft: number;
+  /** Directional shading and broad surface glint on the gathered ball (0 to 1.5). 1 keeps the original light; higher values add depth. */
+  ballLight?: number;
 };
 
 // The defaults. How tall the spikes stand is SPIKINESS below, and each head's
 // depth is in parts/heads.ts.
-export const DEFAULTS: Params = {
+export const DEFAULTS: Required<Params> = {
   fur: 0.4,
   flow: 0.2,
   ballSize: 0.7,
@@ -35,6 +37,7 @@ export const DEFAULTS: Params = {
   chin: 0.45,
   glow: 0.7,
   soft: 0.5,
+  ballLight: 1,
 };
 
 /** The chin roundness at which a head is exactly as drawn. */

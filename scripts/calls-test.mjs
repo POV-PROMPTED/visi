@@ -282,9 +282,10 @@ function played(script, seconds, seed = 7, options = {}) {
   let time = 0;
   Date.now = () => time;
   Math.random = seeded(seed);
-  const visi = createVisi({ figure: "sentinel", ...options });
+  const { render = {}, ...visiOptions } = options;
+  const visi = createVisi({ figure: "sentinel", ...visiOptions });
   const { canvas, seen } = fakeCanvas();
-  const mounted = mount(canvas, visi);
+  const mounted = mount(canvas, visi, render);
   const frames = [];
   const due = [...script].sort((a, b) => a.at - b.at);
   let ran = 0;
@@ -299,6 +300,19 @@ function played(script, seconds, seed = 7, options = {}) {
   Date.now = now;
   Math.random = chance;
   return { frames, seen, visi };
+}
+
+// The gathered ball's key light is a public renderer parameter.
+{
+  const native = played([], 0);
+  const brighter = played([], 0, 7, { render: { params: { ballLight: 1.45 } } });
+  const tooBright = played([], 0, 7, { render: { params: { ballLight: 2 } } });
+  const tooDim = played([], 0, 7, { render: { params: { ballLight: -1 } } });
+  const invalid = played([], 0, 7, { render: { params: { ballLight: Number.NaN } } });
+  check("ball lighting defaults to the unchanged source look and can be tuned per Visi", native.seen.uniforms.uBallLight?.[0] === 1 && brighter.seen.uniforms.uBallLight?.[0] === 1.45,
+    `default ${native.seen.uniforms.uBallLight?.[0]}, tuned ${brighter.seen.uniforms.uBallLight?.[0]}`);
+  check("ball lighting is bounded and invalid values fall back cleanly", tooBright.seen.uniforms.uBallLight?.[0] === 1.5
+    && tooDim.seen.uniforms.uBallLight?.[0] === 0 && invalid.seen.uniforms.uBallLight?.[0] === 1);
 }
 
 // A ref can be empty on mount. Its element may move without a React render.

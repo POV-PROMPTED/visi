@@ -175,7 +175,7 @@ export function mount(canvas: HTMLCanvasElement, visi: { readonly state: VisiSta
     const still = live.still ?? false;
     const target = live.target;
     const face = live.framing === "face";
-    const p = { ...DEFAULTS, ...live.params };
+    const p: Required<Params> = { ...DEFAULTS, ...live.params };
 
     syncAccents();
     const speaking = state.activity === "speaking";
@@ -366,6 +366,8 @@ export function mount(canvas: HTMLCanvasElement, visi: { readonly state: VisiSta
     program.set("uSlide", DRIFT.slide);
     program.set("uGlow", p.glow * feel.glow);
     program.set("uSoft", p.soft);
+    const ballLight = Number.isFinite(p.ballLight) ? Math.min(1.5, Math.max(0, p.ballLight)) : DEFAULTS.ballLight;
+    program.set("uBallLight", ballLight);
     program.set("uBreath", Math.sin(clock * 1.3));
     // The ball keeps the figure's feelings: more interest sends waves across it faster and stands its spikes taller.
     const stir = Math.hypot(mind.headSpeed.x, mind.headSpeed.y);

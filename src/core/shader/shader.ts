@@ -45,6 +45,7 @@ uniform vec2 uBlobFat[BLOBS]; // each one's half-width at its root and at its ti
 uniform vec2 uBlobs;          // 1 while any of them is out, and how softly neighbours run together, in units
 uniform float uGlow;
 uniform float uSoft;
+uniform float uBallLight;
 uniform float uBreath;   // -1 to 1
 uniform vec2 uGaze;      // how far the eyes have slid across the face, in units
 uniform float uSway;     // sideways shift of the shoulders, in units
@@ -510,7 +511,8 @@ void main() {
       vec3 keyLight = normalize(vec3(-0.48, 0.58, 0.66));
       float diffuse = max(dot(ballNormal, keyLight), 0.0);
       float specular = pow(max(dot(reflect(-keyLight, ballNormal), vec3(0.0, 0.0, 1.0)), 0.0), 28.0);
-      vec3 litBall = headColor * (0.68 + 0.32 * diffuse) + vec3(1.0) * (0.16 * specular);
+      float light = max(uBallLight, 0.0);
+      vec3 litBall = headColor * (1.0 - 0.32 * light + 0.32 * light * diffuse) + vec3(1.0) * (0.16 * light * specular);
       headColor = mix(headColor, litBall, ballBlend);
     }
     // The crown pales towards its outline.
