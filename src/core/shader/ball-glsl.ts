@@ -11,6 +11,7 @@ export const BALL_GLSL = /* glsl */ `
 uniform float uBall;     // 0 the figure, 1 the ball
 uniform float uSpin;     // how far the forming ball has turned, in radians
 uniform float uBallR;    // the ball's radius, in units
+uniform float uBallShape; // how strongly the gathered ball's surface swells
 uniform float uWobble;   // the ball's jiggle. Above 0 it stands taller, below 0 it sits wider
 uniform vec4 uWaveA;     // the way a wave runs across the ball, and where its front is along that way
 uniform vec4 uWaveB;     // the wave before it, still leaving
@@ -68,7 +69,7 @@ vec3 ballStretch() {
 
 // The most the surface swells in or out.
 float swellMost() {
-  return uBallR * (0.035 + 0.13 * doughy());
+  return uBallShape * uBallR * (0.035 + 0.13 * doughy());
 }
 
 // How far the liquid's surface swells beyond the radius, in a direction. Slow

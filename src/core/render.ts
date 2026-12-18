@@ -372,6 +372,8 @@ export function mount(canvas: HTMLCanvasElement, visi: { readonly state: VisiSta
     program.set("uSoft", p.soft);
     const ballLight = Number.isFinite(p.ballLight) ? Math.min(1.5, Math.max(0, p.ballLight)) : DEFAULTS.ballLight;
     program.set("uBallLight", ballLight);
+    const ballShape = Number.isFinite(p.ballShape) ? Math.min(2.5, Math.max(0.5, p.ballShape!)) : DEFAULTS.ballShape;
+    program.set("uBallShape", ballShape);
     program.set("uBreath", Math.sin(clock * 1.3));
     // The ball keeps the figure's feelings: more interest sends waves across it faster and stands its spikes taller.
     const stir = Math.hypot(mind.headSpeed.x, mind.headSpeed.y);
