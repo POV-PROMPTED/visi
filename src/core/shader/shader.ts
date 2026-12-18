@@ -45,6 +45,7 @@ uniform vec2 uBlobFat[BLOBS]; // each one's half-width at its root and at its ti
 uniform vec2 uBlobs;          // 1 while any of them is out, and how softly neighbours run together, in units
 uniform float uGlow;
 uniform float uEyeDetail;
+uniform float uEyeVolume;
 uniform vec2 uPupilLook;
 uniform float uSoft;
 uniform float uBallLight;
@@ -229,7 +230,15 @@ vec3 waveAt(vec2 fig) {
 // own eye, an oval or a pill, turned about its middle and cut flat by
 // a lid above and a lid below when the feeling brings them in. A shut one is a
 // level dash.
-vec4 eye(vec2 at, float side, float open, float aa) {
+struct EyePaint {
+  float core;
+  float glow;
+  float pupil;
+  float glint;
+  float volume;
+};
+
+EyePaint eye(vec2 at, float side, float open, float aa) {
   // With an uneven pair the right eye grows and the left shrinks a little.
   vec2 own = uEye.zw * uEyeSize * (1.0 + uEyeForm.w * (side > 0.0 ? 1.0 : -0.4));
   // One length for the eye's size whatever its shape.
@@ -255,7 +264,15 @@ vec4 eye(vec2 at, float side, float open, float aa) {
   float pupil = (1.0 - smoothstep(-aa / mean, aa / mean, pupilD)) * core * smoothstep(0.2, 0.8, open);
   float glintD = length((pupilAt - vec2(-0.12, 0.17)) / vec2(0.10, 0.13)) - 1.0;
   float glint = (1.0 - smoothstep(-aa / mean, aa / mean, glintD)) * pupil;
-  return vec4(core, exp(-max(d, 0.0) / (0.6 * mean)), pupil, glint);
+  vec2 dome = at / own;
+  float domeLight = 0.90 + 0.10 * sqrt(max(0.0, 1.0 - dot(dome, dome)));
+  EyePaint paint;
+  paint.core = core;
+  paint.glow = exp(-max(d, 0.0) / (0.6 * mean));
+  paint.pupil = pupil;
+  paint.glint = glint;
+  paint.volume = mix(1.0, domeLight, uEyeVolume);
+  return paint;
 }
 
 vec4 bodyLayer(vec2 p, vec3 headAt, vec3 pivot, float soft, float needles, float px) {
@@ -533,14 +550,14 @@ void main() {
     headColor = mix(headColor, vec3(1.0), 0.6 * lifted);
     if (hit && (gSpin * normal).z > 0.0) {
       float aa = 1.5 * px / eyeScale;
-      vec4 left = eye(spun.xy / eyeScale - eyeLeft, -1.0, uOpen.x, aa);
-      vec4 right = eye(spun.xy / eyeScale - eyeRight, 1.0, uOpen.y, aa);
-      float glow = max(left.y, right.y) * uGlow * facing;
-      float core = max(left.x, right.x);
+      EyePaint left = eye(spun.xy / eyeScale - eyeLeft, -1.0, uOpen.x, aa);
+      EyePaint right = eye(spun.xy / eyeScale - eyeRight, 1.0, uOpen.y, aa);
+      float glow = max(left.glow, right.glow) * uGlow * facing;
+      float core = max(left.core, right.core);
       headColor = mix(headColor, vec3(1.0), clamp(glow * 0.75, 0.0, 1.0));
-      headColor = mix(headColor, vec3(1.0), core);
-      headColor = mix(headColor, vec3(0.035, 0.045, 0.075), max(left.z, right.z) * uEyeDetail);
-      headColor = mix(headColor, vec3(1.0), max(left.w, right.w) * uEyeDetail * 0.85);
+      headColor = mix(headColor, vec3(min(left.volume, right.volume)), core);
+      headColor = mix(headColor, vec3(0.035, 0.045, 0.075), max(left.pupil, right.pupil) * uEyeDetail);
+      headColor = mix(headColor, vec3(1.0), max(left.glint, right.glint) * uEyeDetail * 0.85);
       headAlpha = max(headAlpha, core);
     }
     paint = headColor * headAlpha + paint * (1.0 - cover);

@@ -21,6 +21,8 @@ export type Params = {
   eyeScale?: number;
   /** Small shaded pupils, 0 to 1. 0 keeps each figure's original glowing eyes. */
   eyeDetail?: number;
+  /** Subtle dome shading on the white of each eye, from 0 to 1. */
+  eyeVolume?: number;
   /** Eye glow, 0 to 1.5. */
   glow: number;
   /** Edge softness. 0.5 is a fade 0.0025 units wide. */
@@ -43,6 +45,7 @@ export const DEFAULTS: Required<Params> = {
   chin: 0.45,
   eyeScale: 1,
   eyeDetail: 0,
+  eyeVolume: 0,
   glow: 0.7,
   soft: 0.5,
   ballLight: 1,
